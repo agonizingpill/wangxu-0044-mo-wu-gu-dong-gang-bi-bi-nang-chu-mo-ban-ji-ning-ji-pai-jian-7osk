@@ -16,9 +16,13 @@ PENS = (
 def seed(conn):
     conn.execute(
         """
-        INSERT INTO rinse_benches(code,sac_era,rack_capacity) VALUES ('BENCH-V','vintage',3),('BENCH-M','modern',4)
+        INSERT INTO rinse_benches(code,sac_era,rack_capacity) VALUES ('BENCH-V','vintage',4),('BENCH-M','modern',4)
         ON CONFLICT(code) DO NOTHING
         """
+    )
+    # 古式架 BENCH-V 在架位复测剧本中为四孔架；旧快照库也同步扩容（容量上限 8）。
+    conn.execute(
+        "UPDATE rinse_benches SET rack_capacity=4 WHERE code='BENCH-V' AND rack_capacity < 4"
     )
     with conn.cursor() as cursor:
         for idx, (era, ink, density, angle, spread, edge) in enumerate(PENS, 1):

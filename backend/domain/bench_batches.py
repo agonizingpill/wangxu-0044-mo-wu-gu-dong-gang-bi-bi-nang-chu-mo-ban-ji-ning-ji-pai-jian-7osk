@@ -32,6 +32,14 @@ def open_batch(conn, body, actor):
             "INSERT INTO rinse_members(batch,speckle,rack_position) VALUES (%s,%s,%s)",
             [(body.code, code, ix) for ix, code in enumerate(body.speckles, 1)],
         )
+    # Mirror the numbered roster into the rack-position occupancy ledger so
+    # position-level handoff/backfill/readback can preserve every generation.
+    from domain import rack_positions
+
+    rack_positions.seed_occupancies(
+        conn, body.code, body.bench,
+        [(ix, code) for ix, code in enumerate(body.speckles, 1)], actor,
+    )
     return batch
 
 
